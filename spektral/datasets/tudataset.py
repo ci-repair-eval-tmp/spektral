@@ -1,6 +1,7 @@
 import glob
 import os
 import shutil
+from inspect import signature
 from os import path as osp
 from urllib.error import URLError
 
@@ -216,7 +217,13 @@ def _normalize(x, norm=None):
     Apply one-hot encoding or z-score to a list of node features
     """
     if norm == "ohe":
-        fnorm = OneHotEncoder(sparse=False, categories="auto")
+        # scikit-learn 1.2 renamed OneHotEncoder's `sparse` argument to
+        # `sparse_output`; the old argument was removed in scikit-learn 1.4.
+        # Pick the keyword that the installed version supports.
+        if "sparse_output" in signature(OneHotEncoder.__init__).parameters:
+            fnorm = OneHotEncoder(sparse_output=False, categories="auto")
+        else:
+            fnorm = OneHotEncoder(sparse=False, categories="auto")
     elif norm == "zscore":
         fnorm = StandardScaler()
     else:
