@@ -211,12 +211,26 @@ class TUDataset(Dataset):
             return []
 
 
+def _one_hot_encoder():
+    """
+    Return a OneHotEncoder that outputs dense arrays.
+
+    The `sparse` argument of OneHotEncoder was deprecated in scikit-learn 1.2
+    in favour of `sparse_output` and removed in scikit-learn 1.4, so we try the
+    new API first and fall back to the old one to support both.
+    """
+    try:
+        return OneHotEncoder(sparse_output=False, categories="auto")
+    except TypeError:  # scikit-learn < 1.2
+        return OneHotEncoder(sparse=False, categories="auto")
+
+
 def _normalize(x, norm=None):
     """
     Apply one-hot encoding or z-score to a list of node features
     """
     if norm == "ohe":
-        fnorm = OneHotEncoder(sparse=False, categories="auto")
+        fnorm = _one_hot_encoder()
     elif norm == "zscore":
         fnorm = StandardScaler()
     else:
