@@ -36,6 +36,22 @@ epochs = 400
 ################################################################################
 # Load data
 ################################################################################
+import spektral.datasets.tudataset as _tudataset
+from sklearn.preprocessing import OneHotEncoder as _OneHotEncoder
+
+class _OneHotEncoderCompat(_OneHotEncoder):
+    def __init__(self, *args, **kwargs):
+        if "sparse" in kwargs:
+            sparse = kwargs.pop("sparse")
+            try:
+                super().__init__(*args, sparse_output=sparse, **kwargs)
+                return
+            except TypeError:
+                kwargs["sparse"] = sparse
+        super().__init__(*args, **kwargs)
+
+_tudataset.OneHotEncoder = _OneHotEncoderCompat
+
 data = TUDataset("PROTEINS")
 
 # Train/test split
