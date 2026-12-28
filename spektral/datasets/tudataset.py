@@ -216,9 +216,16 @@ def _normalize(x, norm=None):
     Apply one-hot encoding or z-score to a list of node features
     """
     if norm == "ohe":
-        fnorm = OneHotEncoder(sparse=False, categories="auto")
+        # The `sparse` argument was renamed to `sparse_output` in
+        # scikit-learn 1.2 and removed in 1.4, so we leave the encoder at its
+        # defaults and densify the output below. This keeps the function
+        # compatible with both old and new versions of scikit-learn.
+        fnorm = OneHotEncoder(categories="auto")
     elif norm == "zscore":
         fnorm = StandardScaler()
     else:
         return x
-    return fnorm.fit_transform(x)
+    x = fnorm.fit_transform(x)
+    if hasattr(x, "toarray"):
+        x = x.toarray()
+    return x
