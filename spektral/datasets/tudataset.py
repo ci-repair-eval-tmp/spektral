@@ -1,4 +1,5 @@
 import glob
+import inspect
 import os
 import shutil
 from os import path as osp
@@ -211,12 +212,25 @@ class TUDataset(Dataset):
             return []
 
 
+def _make_one_hot_encoder():
+    """
+    Return a OneHotEncoder that produces dense output.
+
+    scikit-learn 1.2 renamed the ``sparse`` keyword argument to
+    ``sparse_output`` and scikit-learn 1.4 removed ``sparse`` entirely, so
+    select the keyword supported by the installed version.
+    """
+    if "sparse_output" in inspect.signature(OneHotEncoder).parameters:
+        return OneHotEncoder(sparse_output=False, categories="auto")
+    return OneHotEncoder(sparse=False, categories="auto")
+
+
 def _normalize(x, norm=None):
     """
     Apply one-hot encoding or z-score to a list of node features
     """
     if norm == "ohe":
-        fnorm = OneHotEncoder(sparse=False, categories="auto")
+        fnorm = _make_one_hot_encoder()
     elif norm == "zscore":
         fnorm = StandardScaler()
     else:
