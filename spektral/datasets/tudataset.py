@@ -216,9 +216,12 @@ def _normalize(x, norm=None):
     Apply one-hot encoding or z-score to a list of node features
     """
     if norm == "ohe":
-        fnorm = OneHotEncoder(sparse=False, categories="auto")
+        fnorm = OneHotEncoder(categories="auto")
     elif norm == "zscore":
         fnorm = StandardScaler()
     else:
         return x
-    return fnorm.fit_transform(x)
+    x = fnorm.fit_transform(x)
+    if hasattr(x, "toarray"):
+        x = x.toarray()
+    return x
